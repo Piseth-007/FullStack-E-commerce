@@ -1,7 +1,14 @@
 import axios from "axios";
 
+// Normalize the API base URL: trim spaces, drop trailing slashes, ensure it ends with /api
+const normalizeBaseUrl = (url) => {
+  const cleaned = String(url || "").trim().replace(/\/+$/, "");
+  if (!cleaned) return "http://127.0.0.1:8000/api";
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api",
+  baseURL: normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL),
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",

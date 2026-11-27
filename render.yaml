@@ -89,8 +89,7 @@ services:
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     envVars:
-      - key: VITE_API_BASE_URL
-        sync: false
+      # VITE_API_BASE_URL is defined in frontend/.env.production (committed).
       - key: VITE_GOOGLE_CLIENT_ID
         sync: false
     routes:
