@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Mail, Lock, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { useLanguage } from "../../context/useLanguage";
 import AuthShell, {
   AuthField,
   AuthInput,
@@ -10,6 +11,7 @@ import GoogleLoginButton from "../../components/auth/GoogleLoginButton";
 import OtpVerification from "../../components/auth/OtpVerification";
 
 export default function Login() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +41,10 @@ export default function Login() {
         setStep("otp");
         return;
       }
-      setError(err.response?.data?.message || "Invalid email or password");
+      setError(
+        err.response?.data?.message ||
+          t("auth_invalid_credentials", "Invalid email or password"),
+      );
     } finally {
       setLoading(false);
     }
@@ -56,7 +61,7 @@ export default function Login() {
       setOtpError(
         err.response?.data?.errors?.otp?.[0] ||
         err.response?.data?.message ||
-        "The verification code is incorrect or expired."
+        t("otp_invalid_or_expired", "The verification code is incorrect or expired.")
       );
     } finally {
       setOtpLoading(false);
@@ -76,11 +81,21 @@ export default function Login() {
 
   return (
     <AuthShell
-      title={step === "otp" ? "Verify your email" : "Welcome back"}
+      title={
+        step === "otp"
+          ? t("otp_title", "Verify your email")
+          : t("auth_login_title", "Welcome back")
+      }
       description={
         step === "otp"
-          ? "Your account requires email verification. Enter the 6-digit code sent to your inbox."
-          : "Enter your email and password to sign in to your account."
+          ? t(
+              "auth_login_otp_desc",
+              "Your account requires email verification. Enter the 6-digit code sent to your inbox.",
+            )
+          : t(
+              "auth_login_desc",
+              "Enter your email and password to sign in to your account.",
+            )
       }
     >
       {step === "otp" ? (
@@ -99,7 +114,7 @@ export default function Login() {
       ) : (
         <>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <AuthField label="Email">
+            <AuthField label={t("auth_field_email", "Email")}>
               <AuthInput
                 icon={Mail}
                 type="email"
@@ -112,13 +127,13 @@ export default function Login() {
             </AuthField>
 
             <AuthField
-              label="Password"
+              label={t("auth_field_password", "Password")}
               action={
                 <Link
                   to="/forgot-password"
                   className="text-moss hover:text-moss-deep font-medium transition-colors"
                 >
-                  Forgot password?
+                  {t("auth_forgot_password_link", "Forgot password?")}
                 </Link>
               }
             >
@@ -148,10 +163,10 @@ export default function Login() {
               {loading ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  <span>Signing in…</span>
+                  <span>{t("auth_signing_in", "Signing in…")}</span>
                 </>
               ) : (
-                "Sign in"
+                t("nav_signin", "Sign in")
               )}
             </button>
           </form>
@@ -162,25 +177,25 @@ export default function Login() {
             </div>
             <div className="relative flex justify-center text-[12px] uppercase">
               <span className="bg-surface px-2.5 text-stone tracking-wider font-medium">
-                or continue with
+                {t("auth_or_continue", "or continue with")}
               </span>
             </div>
           </div>
 
           <GoogleLoginButton
             text="continue_with"
-            label="Continue with Google"
+            label={t("auth_google_continue", "Continue with Google")}
             onSuccess={handleGoogleSuccess}
             onError={(msg) => setError(msg)}
           />
 
           <p className="mt-6 text-center text-[13px] text-stone">
-            Don't have an account?{" "}
+            {t("auth_no_account", "Don't have an account?")}{" "}
             <Link
               to="/register"
               className="text-moss font-medium hover:text-moss-deep transition-colors"
             >
-              Sign up
+              {t("auth_signup_link", "Sign up")}
             </Link>
           </p>
         </>

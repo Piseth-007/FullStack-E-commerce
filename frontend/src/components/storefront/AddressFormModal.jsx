@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-
+import { useLanguage } from "../../context/useLanguage";
 
 const EMPTY = {
   label: "",
@@ -42,6 +42,7 @@ export default function AddressFormModal({
   onSave,
   initialData,
 }) {
+  const { t, isKhmer } = useLanguage();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -88,7 +89,7 @@ export default function AddressFormModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md p-6 rounded-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
+        className={`w-full max-w-md p-6 rounded-2xl max-h-[90vh] overflow-y-auto shadow-2xl ${isKhmer ? "font-khmer" : ""}`}
         style={{
           backgroundColor: "var(--color-surface)",
           border: "1px solid var(--color-hairline)",
@@ -96,17 +97,19 @@ export default function AddressFormModal({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="font-display text-xl mb-5">
-          {initialData ? "Edit address" : "Add address"}
+          {initialData
+            ? t("addr_modal_edit_title", "Edit address")
+            : t("addr_modal_add_title", "Add address")}
         </h2>
 
         <form onSubmit={handleSubmit}>
           <Input
-            label="Label (e.g. Home, Office)"
+            label={t("addr_modal_label", "Label (e.g. Home, Office)")}
             value={form.label}
             onChange={set("label")}
           />
           <Input
-            label="Full name"
+            label={t("checkout_full_name", "Full name")}
             value={form.full_name}
             onChange={set("full_name")}
             required
@@ -121,7 +124,7 @@ export default function AddressFormModal({
           )}
 
           <Input
-            label="Telephone"
+            label={t("checkout_telephone", "Telephone")}
             value={form.telephone}
             onChange={set("telephone")}
             required
@@ -136,25 +139,25 @@ export default function AddressFormModal({
           )}
 
           <Input
-            label="City / Province"
+            label={t("addr_modal_city_province", "City / Province")}
             value={form.city_province}
             onChange={set("city_province")}
             required
           />
           <Input
-            label="District"
+            label={t("addr_modal_district", "District")}
             value={form.district}
             onChange={set("district")}
             required
           />
           <Input
-            label="Commune"
+            label={t("addr_modal_commune", "Commune")}
             value={form.commune}
             onChange={set("commune")}
             required
           />
           <Input
-            label="Street (optional)"
+            label={t("addr_modal_street_opt", "Street (optional)")}
             value={form.street}
             onChange={set("street")}
           />
@@ -168,7 +171,7 @@ export default function AddressFormModal({
               checked={!!form.is_default}
               onChange={set("is_default")}
             />
-            Set as default address
+            {t("addr_modal_set_default", "Set as default address")}
           </label>
 
           <div className="flex gap-3">
@@ -181,7 +184,9 @@ export default function AddressFormModal({
                 color: "var(--color-paper)",
               }}
             >
-              {saving ? "Saving…" : "Save address"}
+              {saving
+                ? t("admin_cat_saving", "Saving…")
+                : t("checkout_save_address", "Save address")}
             </button>
             <button
               type="button"
@@ -192,7 +197,7 @@ export default function AddressFormModal({
                 color: "var(--color-ink)",
               }}
             >
-              Cancel
+              {t("checkout_cancel", "Cancel")}
             </button>
           </div>
         </form>

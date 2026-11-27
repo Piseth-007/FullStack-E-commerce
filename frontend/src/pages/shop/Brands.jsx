@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Award, ArrowUpRight } from "lucide-react";
 import api from "../../api/axios";
+import { useLanguage } from "../../context/useLanguage";
 
 export default function Brand() {
+  const { t, isKhmer } = useLanguage();
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -15,7 +17,7 @@ export default function Brand() {
   }, []);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
+    <div className={`max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 ${isKhmer ? "font-khmer" : ""}`}>
       <style>{`
         @keyframes brand-fade-up {
           from { opacity: 0; transform: translateY(16px); }
@@ -32,15 +34,18 @@ export default function Brand() {
       {/* Hero */}
       <div className="brand-fade-up text-center max-w-xl mx-auto mb-8 sm:mb-12">
         <p className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-moss mb-2">
-          Our partners
+          {t("brand_page_badge", "Our partners")}
         </p>
 
         <h1 className="font-display text-2xl sm:text-[36px] md:text-[40px] font-medium leading-[1.1] tracking-[-0.02em] text-ink">
-          Shop by brand
+          {t("brand_page_title", "Shop by brand")}
         </h1>
 
         <p className="mt-2.5 sm:mt-3 text-xs sm:text-[14px] leading-relaxed text-stone">
-          Trusted formulas from skincare brands we've carefully selected.
+          {t(
+            "brand_page_desc",
+            "Trusted formulas from skincare brands we've carefully selected.",
+          )}
         </p>
       </div>
 
@@ -60,10 +65,15 @@ export default function Brand() {
             <Award size={22} className="text-moss" strokeWidth={1.75} />
           </div>
 
-          <p className="text-[15px] font-medium text-ink mb-1">No brands yet</p>
+          <p className="text-[15px] font-medium text-ink mb-1">
+            {t("brand_page_empty_title", "No brands yet")}
+          </p>
 
           <p className="text-[13px] text-stone max-w-sm">
-            Check back soon — new brands are on the way.
+            {t(
+              "brand_page_empty_desc",
+              "Check back soon — new brands are on the way.",
+            )}
           </p>
         </div>
       ) : (

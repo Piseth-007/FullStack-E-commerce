@@ -292,7 +292,7 @@ export default function Checkout() {
 
     if (showQrModal || paymentData) {
       showToast(
-        "A payment is already in progress. Please complete or close it first.",
+        t("checkout_payment_in_progress", "A payment is already in progress. Please complete or close it first."),
         "info",
       );
       return;
@@ -404,7 +404,7 @@ export default function Checkout() {
         paymentCompletedRef.current = true;
         setPaymentStatus("paid");
 
-        showToast("Payment completed successfully!", "success");
+        showToast(t("checkout_payment_completed", "Payment completed successfully!"), "success");
 
         await refreshCart();
 
@@ -432,7 +432,7 @@ export default function Checkout() {
 
       if (manual) {
         showToast(
-          "Payment is still pending. Please complete payment first.",
+          t("checkout_payment_pending", "Payment is still pending. Please complete payment first."),
           "info",
         );
       }

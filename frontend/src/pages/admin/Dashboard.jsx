@@ -719,7 +719,7 @@ export default function Dashboard() {
                     <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                       <Sparkles className="h-3 w-3" />
                       <span>
-                        Peak: ${trendStats.peak.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {t("dash_peak", "Peak")}: ${trendStats.peak.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         {trendStats.peakLabel ? ` (${trendStats.peakLabel})` : ""}
                       </span>
                     </div>
@@ -733,7 +733,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => setChartType("area")}
-                    title="Area Chart"
+                    title={t("dash_chart_area", "Area")}
                     className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-all ${
                       chartType === "area"
                         ? "bg-surface text-ink shadow-[0_1px_3px_rgba(33,31,27,0.08)]"
@@ -741,12 +741,12 @@ export default function Dashboard() {
                     }`}
                   >
                     <Activity className="h-3.5 w-3.5" />
-                    <span>Area</span>
+                    <span>{t("dash_chart_area", "Area")}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setChartType("bar")}
-                    title="Bar Chart"
+                    title={t("dash_chart_bar", "Bar")}
                     className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-all ${
                       chartType === "bar"
                         ? "bg-surface text-ink shadow-[0_1px_3px_rgba(33,31,27,0.08)]"
@@ -754,7 +754,7 @@ export default function Dashboard() {
                     }`}
                   >
                     <BarChart3 className="h-3.5 w-3.5" />
-                    <span>Bar</span>
+                    <span>{t("dash_chart_bar", "Bar")}</span>
                   </button>
                 </div>
               </div>
@@ -1742,7 +1742,7 @@ function DashboardDatePicker({ dateFilter, onChange, t, isKhmer }) {
             {/* Presets List */}
             <div className="shrink-0 border-b border-hairline bg-paper/20 p-3 sm:w-44 sm:border-b-0 sm:border-r">
               <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-stone">
-                Presets
+                {t("dash_calendar_presets", "Presets")}
               </p>
               <div className="grid grid-cols-2 gap-1 sm:grid-cols-1">
                 {presets.map((p) => {

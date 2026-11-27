@@ -62,6 +62,18 @@ export function LanguageProvider({ children }) {
         if (mergedParams.page !== undefined && mergedParams.current === undefined) {
           mergedParams.current = mergedParams.page;
         }
+        if (mergedParams.query !== undefined && mergedParams.search === undefined) {
+          mergedParams.search = mergedParams.query;
+        }
+        if (mergedParams.search !== undefined && mergedParams.query === undefined) {
+          mergedParams.query = mergedParams.search;
+        }
+        if (mergedParams.rating !== undefined && mergedParams.count === undefined) {
+          mergedParams.count = mergedParams.rating;
+        }
+        if (mergedParams.count !== undefined && mergedParams.rating === undefined) {
+          mergedParams.rating = mergedParams.count;
+        }
 
         Object.entries(mergedParams).forEach(([paramKey, paramVal]) => {
           text = text.replaceAll(`{${paramKey}}`, String(paramVal ?? ""));

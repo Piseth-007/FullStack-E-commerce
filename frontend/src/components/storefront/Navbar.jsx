@@ -388,13 +388,13 @@ export default function Navbar() {
 
             {openMenu === "categories" && (
               <MegaMenu
-                title="Shop by category"
-                description="Explore every category, from cleansers to serums, curated for your skin."
+                title={t("nav_mega_cat_title", "Shop by category")}
+                description={t("nav_mega_cat_desc", "Explore every category, from cleansers to serums, curated for your skin.")}
                 items={categories}
-                emptyLabel="No categories yet"
+                emptyLabel={t("shop_no_categories", "No categories yet")}
                 buildHref={(item) => `/products?category_id=${item.id}`}
                 viewAllHref="/categories"
-                viewAllLabel="View all categories"
+                viewAllLabel={t("nav_mega_cat_view_all", "View all categories")}
                 onNavigate={() => setOpenMenu(null)}
                 onMouseEnter={() => openDropdown("categories")}
                 onMouseLeave={scheduleClose}
@@ -428,13 +428,13 @@ export default function Navbar() {
 
             {openMenu === "brands" && (
               <MegaMenu
-                title="Shop by brand"
-                description="Discover the brands behind your favorite formulas."
+                title={t("nav_mega_brand_title", "Shop by brand")}
+                description={t("nav_mega_brand_desc", "Discover the brands behind your favorite formulas.")}
                 items={brands}
-                emptyLabel="No brands yet"
+                emptyLabel={t("shop_no_brands", "No brands yet")}
                 buildHref={(item) => `/products?brand=${item.slug || item.id}`}
                 viewAllHref="/brands"
-                viewAllLabel="View all brands"
+                viewAllLabel={t("nav_mega_brand_view_all", "View all brands")}
                 onNavigate={() => setOpenMenu(null)}
                 onMouseEnter={() => openDropdown("brands")}
                 onMouseLeave={scheduleClose}
@@ -581,7 +581,7 @@ export default function Navbar() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-ink hover:bg-paper transition-colors"
                     >
                       <Package size={15} strokeWidth={1.75} />
-                      My orders
+                      {t("nav_orders", "My orders")}
                     </Link>
 
                     <Link
@@ -590,7 +590,7 @@ export default function Navbar() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-ink hover:bg-paper transition-colors"
                     >
                       <User size={15} strokeWidth={1.75} />
-                      My profile
+                      {t("nav_profile", "My profile")}
                     </Link>
 
                     <button
@@ -599,7 +599,7 @@ export default function Navbar() {
                       className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-[13px] font-medium text-stone hover:bg-clay-tint hover:text-clay transition-colors"
                     >
                       <LogOut size={15} strokeWidth={1.75} />
-                      Log out
+                      {t("nav_signout", "Log out")}
                     </button>
                   </div>
                 </>
@@ -1078,7 +1078,7 @@ function SearchDropdown({
 
                 {matchingCategories.length === 0 && matchingBrands.length === 0 && (
                   <p className="text-xs text-stone pt-1">
-                    Press <span className="font-mono text-ink font-semibold">Enter</span> to search for "{searchTerm}"
+                    {t("search_press_enter", 'Press Enter to search for "{query}"', { query: searchTerm })}
                   </p>
                 )}
               </div>

@@ -100,7 +100,7 @@ export default function SkinTypeFormModal({ skinType, onClose, onSave, saving })
             <label className="block text-[11px] font-medium uppercase tracking-[0.08em] text-stone mb-2">
               {t("admin_skin_desc_label", "Description")}
               <span className="ml-1.5 normal-case text-stone/70 tracking-normal">
-                ({t("admin_skin_desc_optional", "optional")})
+                {t("admin_skin_desc_optional", "(optional)")}
               </span>
             </label>
 

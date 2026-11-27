@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FavoritesContext } from "../../context/FavoriteContext";
 import { AuthContext } from "../../context/AuthContext";
 import { ToastContext } from "../../context/ToastContext";
+import { useLanguage } from "../../context/useLanguage";
 
 export default function FavoriteButton({
   productId,
@@ -12,6 +13,7 @@ export default function FavoriteButton({
   const { user } = useContext(AuthContext);
   const { isFavorited, toggleFavorite } = useContext(FavoritesContext);
   const { showToast } = useContext(ToastContext);
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
 
@@ -22,7 +24,7 @@ export default function FavoriteButton({
     e.stopPropagation();
 
     if (!user) {
-      showToast?.("Sign in to save favorites", "info");
+      showToast?.(t("auth_required_favorites", "Sign in to save favorites"), "info");
       navigate("/login");
       return;
     }
@@ -32,11 +34,13 @@ export default function FavoriteButton({
     try {
       await toggleFavorite(productId);
       showToast?.(
-        wasFavorited ? "Removed from favorites" : "Added to favorites",
+        wasFavorited
+          ? t("favorite_removed", "Removed from favorites")
+          : t("favorite_added", "Added to favorites"),
         "success"
       );
     } catch {
-      showToast?.("Couldn't update favorites", "error");
+      showToast?.(t("favorite_update_err", "Couldn't update favorites"), "error");
     } finally {
       setPending(false);
     }
@@ -47,7 +51,11 @@ export default function FavoriteButton({
       type="button"
       onClick={handleClick}
       disabled={pending}
-      aria-label={favorited ? "Remove from favorites" : "Save to favorites"}
+      aria-label={
+        favorited
+          ? t("product_favorite_remove", "Remove from favorites")
+          : t("product_favorite_add", "Save to favorites")
+      }
       aria-pressed={favorited}
       className={`inline-flex items-center justify-center shrink-0 bg-transparent border-0 p-1.5 transition-transform duration-200 hover:scale-115 active:scale-95 disabled:opacity-60 cursor-pointer ${
         favorited ? "text-clay" : "text-stone/75 hover:text-clay"

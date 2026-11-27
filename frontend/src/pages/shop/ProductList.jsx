@@ -691,7 +691,11 @@ export default function ProductList() {
 
               <p className="text-[13.5px] text-stone mb-6 max-w-md">
                 {search
-                  ? `We couldn't find any products matching "${search}". Try checking your spelling or clearing filters.`
+                  ? t(
+                      "shop_no_products_search",
+                      `We couldn't find any products matching "${search}". Try checking your spelling or clearing filters.`,
+                      { search },
+                    )
                   : t("shop_try_filters", "Try adjusting your filters or search terms.")}
               </p>
 

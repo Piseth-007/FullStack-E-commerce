@@ -125,6 +125,7 @@ function OrderHistorySkeleton() {
 // Error State
 // ─────────────────────────────────────────────
 function ErrorState({ message, onRetry }) {
+  const { t } = useLanguage();
   const [retrying, setRetrying] = useState(false);
 
   const handleRetry = async () => {
@@ -154,7 +155,7 @@ function ErrorState({ message, onRetry }) {
           strokeWidth={1.75}
           className={retrying ? "animate-spin" : ""}
         />
-        {retrying ? "Retrying" : "Retry"}
+        {retrying ? t("retrying", "Retrying") : t("retry", "Retry")}
       </button>
     </div>
   );
@@ -288,7 +289,7 @@ export default function OrderHistory() {
         // background refresh failing shouldn't interrupt the user.
         if (!silent) {
           showToast(
-            err.response?.data?.message || "Failed to load orders",
+            err.response?.data?.message || t("orders_err_load", "Failed to load orders"),
             "error",
           );
         }
@@ -345,7 +346,7 @@ export default function OrderHistory() {
         comment: reviewForm.comment,
       });
 
-      showToast("Review submitted — thank you!");
+      showToast(t("orders_review_submitted", "Review submitted — thank you!"));
 
       setReviewableItems((prev) => {
         const next = prev.filter((item) => item.id !== reviewForm.orderItemId);
@@ -356,7 +357,7 @@ export default function OrderHistory() {
       setReviewForm(null);
     } catch (err) {
       showToast(
-        err.response?.data?.message || "Failed to submit review",
+        err.response?.data?.message || t("orders_review_err", "Failed to submit review"),
         "error",
       );
     }
@@ -377,13 +378,13 @@ export default function OrderHistory() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-6 sm:mb-8">
         <h1 className="font-display text-[24px] sm:text-[28px] font-medium text-ink">
-          Your orders
+          {t("orders_title", "Your orders")}
         </h1>
 
         {refreshing && (
           <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-stone/60">
             <RefreshCw size={11} className="animate-spin" />
-            Updating
+            {t("home_updating", "Updating")}
           </span>
         )}
       </div>
@@ -391,7 +392,7 @@ export default function OrderHistory() {
       {/* Error (only when there's nothing cached to fall back on) */}
       {error && orders.length === 0 ? (
         <ErrorState
-          message="Couldn't load your orders."
+          message={t("orders_err_load_msg", "Couldn't load your orders.")}
           onRetry={() => loadOrders()}
         />
       ) : orders.length === 0 ? (
@@ -400,16 +401,19 @@ export default function OrderHistory() {
             <PackageX size={22} className="text-moss" strokeWidth={1.75} />
           </div>
           <p className="font-display text-[20px] font-medium text-ink mb-1">
-            No orders found
+            {t("orders_empty_title", "No orders found")}
           </p>
           <p className="text-[13.5px] text-stone mb-6 max-w-sm">
-            You haven't placed any orders yet. Start exploring our collection.
+            {t(
+              "orders_empty_desc",
+              "You haven't placed any orders yet. Start exploring our collection.",
+            )}
           </p>
           <Link
             to="/products"
             className="rounded-xl border border-moss bg-moss px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-moss-deep shadow-xs"
           >
-            Browse products
+            {t("fav_browse", "Browse products")}
           </Link>
         </div>
       ) : (
@@ -436,11 +440,13 @@ export default function OrderHistory() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <p className="font-mono text-[14px] text-ink">
-                    Order #{order.id}
+                    {t("orders_number", "Order #{id}", { id: order.id })}
                   </p>
 
                   <p className="text-[12px] text-stone">
-                    {new Date(order.created_at).toLocaleDateString()}
+                    {new Date(order.created_at).toLocaleDateString(
+                      isKhmer ? "km-KH" : "en-US",
+                    )}
                   </p>
                 </div>
 
@@ -449,7 +455,7 @@ export default function OrderHistory() {
                     statusStyles[order.status] || statusStyles.pending
                   }`}
                 >
-                  {order.status}
+                  {t(`dash_status_${order.status}`, order.status)}
                 </span>
               </div>
 
@@ -481,7 +487,7 @@ export default function OrderHistory() {
                         className="flex shrink-0 items-center gap-1 text-[12px] sm:text-[12.5px] font-medium text-moss hover:text-moss-deep transition-colors py-0.5"
                       >
                         <Star size={12} strokeWidth={2} />
-                        Write a review
+                        {t("orders_write_review", "Write a review")}
                       </button>
                     )}
                   </div>
@@ -492,7 +498,7 @@ export default function OrderHistory() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3 mt-3">
                 <div className="flex items-baseline gap-2">
                   <span className="text-[13.5px] font-medium text-ink">
-                    Total
+                    {t("cart_total", "Total")}
                   </span>
                   <span className="font-mono text-[13.5px] font-semibold text-ink">
                     ${Number(order.total || 0).toFixed(2)}
@@ -563,7 +569,7 @@ export default function OrderHistory() {
             {/* Title */}
             <input
               type="text"
-              placeholder="Title (optional)"
+              placeholder={t("orders_review_title_placeholder", "Title (optional)")}
               value={reviewForm.title}
               onChange={(e) =>
                 setReviewForm({
@@ -576,7 +582,7 @@ export default function OrderHistory() {
 
             {/* Comment */}
             <textarea
-              placeholder="Share your experience…"
+              placeholder={t("orders_review_comment_placeholder", "Share your experience…")}
               value={reviewForm.comment}
               onChange={(e) =>
                 setReviewForm({
@@ -594,7 +600,7 @@ export default function OrderHistory() {
                 type="submit"
                 className="flex-1 py-2.5 rounded-lg bg-moss text-white text-[13.5px] font-medium hover:bg-moss-deep transition-colors"
               >
-                Submit review
+                {t("orders_review_submit", "Submit review")}
               </button>
 
               <button
@@ -602,7 +608,7 @@ export default function OrderHistory() {
                 onClick={() => setReviewForm(null)}
                 className="px-4 py-2.5 rounded-lg border border-hairline text-ink text-[13.5px] font-medium hover:bg-paper transition-colors"
               >
-                Cancel
+                {t("checkout_cancel", "Cancel")}
               </button>
             </div>
           </form>

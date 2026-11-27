@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import api from "../../api/axios";
+import { useLanguage } from "../../context/useLanguage";
 import AuthShell, {
   AuthField,
   AuthInput,
@@ -9,6 +10,7 @@ import AuthShell, {
 import { validateRealEmail } from "../../utils/emailValidation";
 
 export default function AdminForgotPassword() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -32,7 +34,7 @@ export default function AdminForgotPassword() {
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
-          "We could not send a reset link right now.",
+          t("admin_forgot_err", "We could not send a reset link right now."),
       );
     } finally {
       setLoading(false);
@@ -41,8 +43,11 @@ export default function AdminForgotPassword() {
 
   return (
     <AuthShell
-      title="Admin Password Recovery"
-      description="Enter your admin email to receive a password reset link."
+      title={t("admin_forgot_title", "Admin Password Recovery")}
+      description={t(
+        "admin_forgot_desc",
+        "Enter your admin email to receive a password reset link.",
+      )}
     >
       {sent ? (
         <div className="text-center py-2 space-y-4">
@@ -51,22 +56,23 @@ export default function AdminForgotPassword() {
           </div>
           <div>
             <h3 className="font-display text-lg font-medium text-ink">
-              Check your email
+              {t("auth_check_email_title", "Check your email")}
             </h3>
             <p className="mt-1 text-[13.5px] text-stone leading-relaxed">
-              We’ve sent a reset link to <span className="text-ink font-medium">{email}</span>.
+              {t("auth_reset_link_sent_to", "We’ve sent a reset link to")}{" "}
+              <span className="text-ink font-medium">{email}</span>.
             </p>
           </div>
           <Link
             to="/admin/login"
             className="w-full h-11 rounded-xl bg-moss hover:bg-moss-deep active:scale-[0.99] text-white font-medium text-[14px] shadow-sm transition-all flex items-center justify-center"
           >
-            Return to admin sign in
+            {t("admin_forgot_return_login", "Return to admin sign in")}
           </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <AuthField label="Admin email">
+          <AuthField label={t("admin_login_email_label", "Admin email")}>
             <AuthInput
               icon={Mail}
               type="email"
@@ -92,10 +98,10 @@ export default function AdminForgotPassword() {
             {loading ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                <span>Sending…</span>
+                <span>{t("contact_btn_sending", "Sending…")}</span>
               </>
             ) : (
-              "Send reset link"
+              t("auth_send_reset_link_btn", "Send reset link")
             )}
           </button>
 
@@ -104,7 +110,7 @@ export default function AdminForgotPassword() {
               to="/admin/login"
               className="text-moss font-medium hover:text-moss-deep transition-colors"
             >
-              Back to admin sign in
+              {t("admin_forgot_back_login", "Back to admin sign in")}
             </Link>
           </p>
         </form>

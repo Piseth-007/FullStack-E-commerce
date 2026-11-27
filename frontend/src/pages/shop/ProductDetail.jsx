@@ -60,7 +60,7 @@ export default function ProductDetail() {
 
   const handleToggleFavorite = async () => {
     if (!user) {
-      showToast?.("Please sign in to save favorites", "info");
+      showToast?.(t("auth_required_favorites", "Please sign in to save favorites"), "info");
       navigate("/login");
       return;
     }
@@ -72,11 +72,13 @@ export default function ProductDetail() {
     try {
       await toggleFavorite(product.id);
       showToast?.(
-        wasFavorited ? "Removed from favorites" : "Added to favorites",
+        wasFavorited
+          ? t("favorite_removed", "Removed from favorites")
+          : t("favorite_added", "Added to favorites"),
         "success"
       );
     } catch {
-      showToast?.("Couldn't update favorites", "error");
+      showToast?.(t("favorite_update_err", "Couldn't update favorites"), "error");
     } finally {
       setFavPending(false);
     }
@@ -324,7 +326,7 @@ export default function ProductDetail() {
 
   const handleAddToCart = async () => {
     if (!user) {
-      showToast("Please sign in to add items to your cart", "error");
+      showToast(t("cart_auth_required", "Please sign in to add items to your cart"), "error");
       return;
     }
 
@@ -340,14 +342,19 @@ export default function ProductDetail() {
       setAdded(true);
       setShowCartSheet(true);
 
-      showToast(`Added ${quantity} × ${product.name} to cart`);
+      showToast(
+        t("cart_added_qty_toast", "Added {qty} × {name} to cart", {
+          qty: quantity,
+          name: product.name,
+        }),
+      );
 
       setTimeout(() => {
         setAdded(false);
       }, 1800);
     } catch (err) {
       showToast(
-        err.response?.data?.message || "Failed to add to cart",
+        err.response?.data?.message || t("cart_add_err", "Failed to add to cart"),
         "error",
       );
     } finally {
@@ -521,7 +528,7 @@ export default function ProductDetail() {
                     <ImageOff size={34} strokeWidth={1.2} />
 
                     <span className="text-[10px] uppercase tracking-[0.12em]">
-                      No image
+                      {t("product_no_image", "No image")}
                     </span>
                   </div>
                 </div>
@@ -536,14 +543,14 @@ export default function ProductDetail() {
               {product.free_delivery && !isOutOfStock && (
                 <span className="absolute right-4 top-4 z-20 flex items-center gap-1.5 rounded-full border border-hairline/70 bg-surface/90 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.06em] text-moss backdrop-blur-md">
                   <Truck size={11} strokeWidth={1.7} />
-                  Free delivery
+                  {t("product_free_delivery_badge", "Free delivery")}
                 </span>
               )}
 
               {isOutOfStock && (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-paper/30 backdrop-blur-[2px]">
                   <span className="rounded-full border border-hairline bg-surface/90 px-5 py-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-stone shadow-sm">
-                    Out of stock
+                    {t("product_out_of_stock_badge", "Out of stock")}
                   </span>
                 </div>
               )}

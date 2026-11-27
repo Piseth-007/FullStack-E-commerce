@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Mail, ArrowLeft, RefreshCw, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "../../context/useLanguage";
 
 export default function OtpVerification({
   email,
@@ -10,6 +11,7 @@ export default function OtpVerification({
   error,
   setError,
 }) {
+  const { t } = useLanguage();
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [resendCooldown, setResendCooldown] = useState(60);
   const [resending, setResending] = useState(false);
@@ -101,12 +103,12 @@ export default function OtpVerification({
 
     try {
       await onResend();
-      setResendMessage("A fresh 6-digit code has been sent to your email.");
+      setResendMessage(t("otp_resent_msg", "A fresh 6-digit code has been sent to your email."));
       setResendCooldown(60);
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
     } catch (err) {
-      setError?.(err.response?.data?.message || "Failed to resend verification code.");
+      setError?.(err.response?.data?.message || t("otp_resend_err", "Failed to resend verification code."));
     } finally {
       setResending(false);
     }
@@ -116,7 +118,7 @@ export default function OtpVerification({
     e.preventDefault();
     const fullCode = otp.join("");
     if (fullCode.length !== 6) {
-      setError?.("Please enter the complete 6-digit code.");
+      setError?.(t("otp_incomplete_err", "Please enter the complete 6-digit code."));
       return;
     }
     onVerified(fullCode);
@@ -129,10 +131,10 @@ export default function OtpVerification({
           <Mail size={22} strokeWidth={1.75} />
         </div>
         <h2 className="text-xl font-medium font-display text-ink">
-          Verify your email
+          {t("otp_title", "Verify your email")}
         </h2>
         <p className="text-[13.5px] text-stone leading-relaxed">
-          We sent a 6-digit verification code to:
+          {t("otp_sent_to", "We sent a 6-digit verification code to:")}
           <br />
           <strong className="text-ink font-mono font-medium">{email}</strong>
         </p>
@@ -190,20 +192,20 @@ export default function OtpVerification({
           {loading ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              <span>Verifying code...</span>
+              <span>{t("otp_verifying", "Verifying code...")}</span>
             </>
           ) : (
-            <span>Verify & Activate Account</span>
+            <span>{t("otp_verify_btn", "Verify & Activate Account")}</span>
           )}
         </button>
 
         {/* Resend & Back Actions */}
         <div className="pt-2 flex flex-col items-center gap-3 text-[13px] text-stone">
           <div>
-            Didn't receive the code?{" "}
+            {t("otp_didnt_receive", "Didn't receive the code?")}{" "}
             {resendCooldown > 0 ? (
               <span className="font-mono text-ink font-medium">
-                Resend in {resendCooldown}s
+                {t("otp_resend_in", "Resend in {seconds}s", { seconds: resendCooldown })}
               </span>
             ) : (
               <button
@@ -213,7 +215,7 @@ export default function OtpVerification({
                 className="font-medium text-moss hover:underline inline-flex items-center gap-1.5"
               >
                 {resending && <RefreshCw size={13} className="animate-spin" />}
-                Resend code
+                {t("otp_resend_btn", "Resend code")}
               </button>
             )}
           </div>
@@ -226,7 +228,7 @@ export default function OtpVerification({
               className="inline-flex items-center gap-1.5 text-stone hover:text-ink transition-colors"
             >
               <ArrowLeft size={14} />
-              <span>Change email or edit details</span>
+              <span>{t("otp_change_email", "Change email or edit details")}</span>
             </button>
           )}
         </div>

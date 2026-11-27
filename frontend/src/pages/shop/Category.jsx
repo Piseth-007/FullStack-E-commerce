@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Leaf, ArrowUpRight, FolderOpen } from "lucide-react";
 import api from "../../api/axios";
+import { useLanguage } from "../../context/useLanguage";
 
 const TILE_STYLES = [
   "from-moss/90 to-moss-deep",
@@ -11,6 +12,7 @@ const TILE_STYLES = [
 ];
 
 export default function Category() {
+  const { t, isKhmer } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +24,7 @@ export default function Category() {
   }, []);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
+    <div className={`max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 ${isKhmer ? "font-khmer" : ""}`}>
       <style>{`
         @keyframes cat-fade-up {
           from { opacity: 0; transform: translateY(16px); }
@@ -39,16 +41,18 @@ export default function Category() {
       {/* Hero */}
       <div className="cat-fade-up text-center max-w-xl mx-auto mb-8 sm:mb-12">
         <p className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-moss mb-2">
-          Browse
+          {t("cat_page_badge", "Browse")}
         </p>
 
         <h1 className="font-display text-2xl sm:text-[36px] md:text-[40px] font-medium leading-[1.1] tracking-[-0.02em] text-ink">
-          Shop by category
+          {t("cat_page_title", "Shop by category")}
         </h1>
 
         <p className="mt-2.5 sm:mt-3 text-xs sm:text-[14px] leading-relaxed text-stone">
-          Explore our range, organized so you can find exactly what your skin
-          needs.
+          {t(
+            "cat_page_desc",
+            "Explore our range, organized so you can find exactly what your skin needs.",
+          )}
         </p>
       </div>
 
@@ -69,11 +73,14 @@ export default function Category() {
           </div>
 
           <p className="text-[15px] font-medium text-ink mb-1">
-            No categories yet
+            {t("cat_page_empty_title", "No categories yet")}
           </p>
 
           <p className="text-[13px] text-stone max-w-sm">
-            Check back soon — new categories are on the way.
+            {t(
+              "cat_page_empty_desc",
+              "Check back soon — new categories are on the way.",
+            )}
           </p>
         </div>
       ) : (

@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useNavigate, useLocation, Navigate, Link } from "react-router-dom";
 import { Mail, Lock, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { useLanguage } from "../../context/useLanguage";
 import AuthShell, {
   AuthField,
   AuthInput,
 } from "../../components/auth/AuthShell";
 
 export default function AdminLogin() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -37,12 +39,14 @@ export default function AdminLogin() {
         } else {
           localStorage.removeItem("token");
         }
-        setError("This account does not have admin access.");
+        setError(t("admin_login_no_access", "This account does not have admin access."));
         return;
       }
       navigate("/admin/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      setError(
+        err.response?.data?.message || t("admin_login_failed", "Login failed"),
+      );
     } finally {
       setLoading(false);
     }
@@ -50,11 +54,14 @@ export default function AdminLogin() {
 
   return (
     <AuthShell
-      title="Admin Portal"
-      description="Sign in with your administrator credentials."
+      title={t("admin_login_title", "Admin Portal")}
+      description={t(
+        "admin_login_desc",
+        "Sign in with your administrator credentials.",
+      )}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <AuthField label="Admin email">
+        <AuthField label={t("admin_login_email_label", "Admin email")}>
           <AuthInput
             icon={Mail}
             type="email"
@@ -67,13 +74,13 @@ export default function AdminLogin() {
         </AuthField>
 
         <AuthField
-          label="Password"
+          label={t("auth_field_password", "Password")}
           action={
             <Link
               to="/admin/forgot-password"
               className="text-moss hover:text-moss-deep font-medium transition-colors"
             >
-              Forgot password?
+              {t("auth_forgot_password_link", "Forgot password?")}
             </Link>
           }
         >
@@ -103,10 +110,10 @@ export default function AdminLogin() {
           {loading ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              <span>Signing in…</span>
+              <span>{t("auth_signing_in", "Signing in…")}</span>
             </>
           ) : (
-            "Sign in"
+            t("nav_signin", "Sign in")
           )}
         </button>
       </form>

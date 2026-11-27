@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Lock, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { useLanguage } from "../../context/useLanguage";
 import AuthShell, {
   AuthField,
   AuthInput,
@@ -11,6 +12,7 @@ import OtpVerification from "../../components/auth/OtpVerification";
 import { validateRealEmail } from "../../utils/emailValidation";
 
 export default function Register() {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -43,7 +45,9 @@ export default function Register() {
 
     if (form.password !== form.password_confirmation) {
       setErrors({
-        password_confirmation: ["Passwords do not match"],
+        password_confirmation: [
+          t("auth_passwords_mismatch", "Passwords do not match"),
+        ],
       });
       return;
     }
@@ -59,7 +63,10 @@ export default function Register() {
     } catch (err) {
       setErrors(
         err.response?.data?.errors || {
-          general: [err.response?.data?.message || "Registration failed"],
+          general: [
+            err.response?.data?.message ||
+              t("auth_register_failed", "Registration failed"),
+          ],
         },
       );
     } finally {
@@ -77,7 +84,7 @@ export default function Register() {
       setOtpError(
         err.response?.data?.errors?.otp?.[0] ||
         err.response?.data?.message ||
-        "The verification code is incorrect or expired."
+        t("otp_invalid_or_expired", "The verification code is incorrect or expired.")
       );
     } finally {
       setOtpLoading(false);
@@ -96,11 +103,21 @@ export default function Register() {
 
   return (
     <AuthShell
-      title={step === "otp" ? "Confirm your email" : "Create an account"}
+      title={
+        step === "otp"
+          ? t("auth_register_otp_title", "Confirm your email")
+          : t("auth_register_title", "Create an account")
+      }
       description={
         step === "otp"
-          ? "Enter the 6-digit code sent to your email to activate your account."
-          : "Sign up to start shopping and track your orders."
+          ? t(
+              "auth_register_otp_desc",
+              "Enter the 6-digit code sent to your email to activate your account.",
+            )
+          : t(
+              "auth_register_desc",
+              "Sign up to start shopping and track your orders.",
+            )
       }
     >
       {step === "otp" ? (
@@ -119,19 +136,25 @@ export default function Register() {
       ) : (
         <>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <AuthField label="Full name" error={errors.name}>
+            <AuthField
+              label={t("checkout_full_name", "Full name")}
+              error={errors.name}
+            >
               <AuthInput
                 icon={User}
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                placeholder="Your name"
+                placeholder={t("contact_field_name", "Your name")}
                 autoComplete="name"
                 required
               />
             </AuthField>
 
-            <AuthField label="Email" error={errors.email}>
+            <AuthField
+              label={t("auth_field_email", "Email")}
+              error={errors.email}
+            >
               <AuthInput
                 icon={Mail}
                 type="email"
@@ -144,21 +167,27 @@ export default function Register() {
               />
             </AuthField>
 
-            <AuthField label="Password" error={errors.password}>
+            <AuthField
+              label={t("auth_field_password", "Password")}
+              error={errors.password}
+            >
               <AuthInput
                 icon={Lock}
                 type="password"
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                placeholder="At least 8 characters"
+                placeholder={t(
+                  "auth_password_min_placeholder",
+                  "At least 8 characters",
+                )}
                 autoComplete="new-password"
                 required
               />
             </AuthField>
 
             <AuthField
-              label="Confirm password"
+              label={t("auth_field_confirm_password", "Confirm password")}
               error={errors.password_confirmation}
             >
               <AuthInput
@@ -167,7 +196,10 @@ export default function Register() {
                 name="password_confirmation"
                 value={form.password_confirmation}
                 onChange={handleChange}
-                placeholder="Repeat your password"
+                placeholder={t(
+                  "auth_password_repeat_placeholder",
+                  "Repeat your password",
+                )}
                 autoComplete="new-password"
                 required
               />
@@ -188,10 +220,10 @@ export default function Register() {
               {loading ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  <span>Creating account…</span>
+                  <span>{t("auth_creating_account", "Creating account…")}</span>
                 </>
               ) : (
-                "Create account"
+                t("auth_create_account_btn", "Create account")
               )}
             </button>
           </form>
@@ -202,25 +234,25 @@ export default function Register() {
             </div>
             <div className="relative flex justify-center text-[12px] uppercase">
               <span className="bg-surface px-2.5 text-stone tracking-wider font-medium">
-                or continue with
+                {t("auth_or_continue", "or continue with")}
               </span>
             </div>
           </div>
 
           <GoogleLoginButton
             text="signup_with"
-            label="Sign up with Google"
+            label={t("auth_google_signup", "Sign up with Google")}
             onSuccess={handleGoogleSuccess}
             onError={(msg) => setErrors({ general: [msg] })}
           />
 
           <p className="mt-6 text-center text-[13px] text-stone">
-            Already have an account?{" "}
+            {t("auth_have_account", "Already have an account?")}{" "}
             <Link
               to="/login"
               className="text-moss font-medium hover:text-moss-deep transition-colors"
             >
-              Sign in
+              {t("nav_signin", "Sign in")}
             </Link>
           </p>
         </>

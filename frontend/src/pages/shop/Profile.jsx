@@ -7,12 +7,7 @@ import { ToastContext } from "../../context/ToastContext";
 import { ConfirmContext } from "../../context/ConfirmContext";
 import AddressFormModal from "../../components/storefront/AddressFormModal";
 import { validateRealEmail } from "../../utils/emailValidation";
-
-const NAV = [
-  { key: "account", label: "Account details" },
-  { key: "security", label: "Password & security" },
-  { key: "addresses", label: "Addresses" },
-];
+import { useLanguage } from "../../context/useLanguage";
 
 function Field({ label, value, onChange, type = "text", error, ...rest }) {
   return (
@@ -149,7 +144,14 @@ export default function Profile() {
 
   const { showToast } = useContext(ToastContext);
   const { confirm } = useContext(ConfirmContext);
+  const { t, isKhmer } = useLanguage();
   const navigate = useNavigate();
+
+  const NAV = [
+    { key: "account", label: t("profile_nav_account", "Account details") },
+    { key: "security", label: t("profile_nav_security", "Password & security") },
+    { key: "addresses", label: t("profile_nav_addresses", "Addresses") },
+  ];
 
   const fileInputRef = useRef(null);
 
@@ -210,7 +212,7 @@ export default function Profile() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showToast?.("Please select a valid image file.", "error");
+      showToast?.(t("profile_err_invalid_image", "Please select a valid image file."), "error");
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -220,7 +222,7 @@ export default function Profile() {
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      showToast?.("Image must be smaller than 5MB.", "error");
+      showToast?.(t("profile_err_image_size", "Image must be smaller than 5MB."), "error");
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -259,7 +261,7 @@ export default function Profile() {
 
     if (!form.name.trim()) {
       setFormErrors({
-        name: "Full name is required.",
+        name: t("profile_err_name_req", "Full name is required."),
       });
       return;
     }
@@ -277,7 +279,7 @@ export default function Profile() {
       }
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       setFormErrors({
-        email: "Please enter a valid email address.",
+        email: t("profile_err_email_invalid", "Please enter a valid email address."),
       });
       return;
     }
@@ -305,12 +307,12 @@ export default function Profile() {
         fileInputRef.current.value = "";
       }
 
-      showToast?.("Profile updated successfully.", "success");
+      showToast?.(t("profile_toast_updated", "Profile updated successfully."), "success");
     } catch (error) {
       setFormErrors(fieldErrors(error));
 
       showToast?.(
-        error?.response?.data?.message || "Couldn't update your profile.",
+        error?.response?.data?.message || t("profile_err_update", "Couldn't update your profile."),
         "error",
       );
     } finally {
@@ -333,12 +335,12 @@ export default function Profile() {
         password_confirmation: "",
       });
 
-      showToast?.("Password updated successfully.", "success");
+      showToast?.(t("profile_toast_pw_updated", "Password updated successfully."), "success");
     } catch (error) {
       setPwErrors(fieldErrors(error));
 
       showToast?.(
-        error?.response?.data?.message || "Couldn't update your password.",
+        error?.response?.data?.message || t("profile_err_pw_update", "Couldn't update your password."),
         "error",
       );
     } finally {
@@ -356,11 +358,11 @@ export default function Profile() {
 
       setAddresses(Array.isArray(data) ? data : []);
     } catch {
-      showToast?.("Couldn't load your addresses.", "error");
+      showToast?.(t("profile_err_addr_load", "Couldn't load your addresses."), "error");
     } finally {
       setLoadingAddresses(false);
     }
-  }, [showToast]);
+  }, [showToast, t]);
 
   useEffect(() => {
     if (active === "addresses") {
@@ -383,13 +385,13 @@ export default function Profile() {
 
       showToast?.(
         editingAddress
-          ? "Address updated successfully."
-          : "Address added successfully.",
+          ? t("profile_toast_addr_updated", "Address updated successfully.")
+          : t("profile_toast_addr_added", "Address added successfully."),
         "success",
       );
     } catch (error) {
       showToast?.(
-        error?.response?.data?.message || "Couldn't save the address.",
+        error?.response?.data?.message || t("profile_err_addr_save", "Couldn't save the address."),
         "error",
       );
 
@@ -399,10 +401,12 @@ export default function Profile() {
 
   const handleDeleteAddress = async (address) => {
     const ok = await confirm(
-      `Remove "${address.label || address.full_name}"?`,
+      t("profile_confirm_addr_remove_msg", 'Remove "{name}"?', {
+        name: address.label || address.full_name,
+      }),
       {
-        title: "Remove address",
-        confirmLabel: "Remove",
+        title: t("profile_confirm_addr_remove_title", "Remove address"),
+        confirmLabel: t("profile_addresses_remove", "Remove"),
       },
     );
 
@@ -415,10 +419,10 @@ export default function Profile() {
         current.filter((item) => item.id !== address.id),
       );
 
-      showToast?.("Address removed successfully.", "success");
+      showToast?.(t("profile_toast_addr_removed", "Address removed successfully."), "success");
     } catch (error) {
       showToast?.(
-        error?.response?.data?.message || "Couldn't remove the address.",
+        error?.response?.data?.message || t("profile_err_addr_remove", "Couldn't remove the address."),
         "error",
       );
     }
@@ -426,10 +430,10 @@ export default function Profile() {
 
   const handleSignOut = async () => {
     const ok = await confirm(
-      "You'll need to sign in again to access your account.",
+      t("profile_confirm_signout_msg", "You'll need to sign in again to access your account."),
       {
-        title: "Sign out?",
-        confirmLabel: "Sign out",
+        title: t("profile_confirm_signout_title", "Sign out?"),
+        confirmLabel: t("nav_signout", "Sign out"),
       },
     );
 
@@ -439,7 +443,7 @@ export default function Profile() {
       await logout();
       navigate("/login");
     } catch {
-      showToast?.("Couldn't sign out. Please try again.", "error");
+      showToast?.(t("profile_err_signout", "Couldn't sign out. Please try again."), "error");
     }
   };
 
@@ -449,7 +453,7 @@ export default function Profile() {
 
   return (
     <main
-      className="min-h-screen"
+      className={`min-h-screen ${isKhmer ? "font-khmer" : ""}`}
       style={{
         backgroundColor: "var(--color-paper)",
         color: "var(--color-ink)",
@@ -482,7 +486,7 @@ export default function Profile() {
               className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full shrink-0 text-clay bg-surface border border-hairline hover:bg-clay-tint transition-colors ml-auto"
             >
               <LogOut size={13} strokeWidth={1.7} />
-              <span>Sign out</span>
+              <span>{t("nav_signout", "Sign out")}</span>
             </button>
           </div>
         </div>
@@ -496,7 +500,7 @@ export default function Profile() {
                     className="text-xs uppercase tracking-[0.16em]"
                     style={{ color: "var(--color-stone)" }}
                   >
-                    Account
+                    {t("profile_sidebar_title", "Account")}
                   </p>
                 </div>
 
@@ -541,7 +545,7 @@ export default function Profile() {
                     style={{ color: "var(--color-clay)" }}
                   >
                     <LogOut size={15} strokeWidth={1.7} />
-                    <span>Sign out</span>
+                    <span>{t("nav_signout", "Sign out")}</span>
                   </button>
                 </div>
               </div>
@@ -551,8 +555,11 @@ export default function Profile() {
           <div className="md:col-span-3 min-w-0">
             {active === "account" && (
               <SectionCard
-                title="Account details"
-                description="Keep your personal information up to date so we can contact you about your orders."
+                title={t("profile_account_title", "Account details")}
+                description={t(
+                  "profile_account_desc",
+                  "Keep your personal information up to date so we can contact you about your orders.",
+                )}
               >
                 <form onSubmit={handleSaveProfile}>
                   <div className="mb-8">
@@ -560,7 +567,7 @@ export default function Profile() {
                       className="block mb-3 text-sm"
                       style={{ color: "var(--color-stone)" }}
                     >
-                      Profile photo
+                      {t("profile_photo_label", "Profile photo")}
                     </span>
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-5">
@@ -593,7 +600,7 @@ export default function Profile() {
                             borderColor: "var(--color-paper)",
                             color: "var(--color-ink)",
                           }}
-                          aria-label="Change profile photo"
+                          aria-label={t("profile_photo_change", "Change profile photo")}
                         >
                           <Camera size={13} strokeWidth={2} />
                         </button>
@@ -610,7 +617,7 @@ export default function Profile() {
                               color: "var(--color-ink)",
                             }}
                           >
-                            Choose image
+                            {t("profile_photo_choose", "Choose image")}
                           </button>
 
                           {(imagePreview || profileImage) && (
@@ -622,7 +629,7 @@ export default function Profile() {
                                 borderColor: "var(--color-hairline)",
                                 color: "var(--color-clay)",
                               }}
-                              aria-label="Remove profile photo"
+                              aria-label={t("profile_photo_remove", "Remove profile photo")}
                             >
                               <X size={15} />
                             </button>
@@ -635,7 +642,7 @@ export default function Profile() {
                             color: "var(--color-stone)",
                           }}
                         >
-                          JPG, PNG or WebP. Maximum 5MB.
+                          {t("profile_photo_hint", "JPG, PNG or WebP. Maximum 5MB.")}
                         </p>
                       </div>
                     </div>
@@ -657,7 +664,7 @@ export default function Profile() {
                   >
                     <div className="pt-7">
                       <Field
-                        label="Full name"
+                        label={t("profile_field_name", "Full name")}
                         value={form.name}
                         onChange={(e) =>
                           setForm((current) => ({
@@ -670,7 +677,7 @@ export default function Profile() {
                       />
 
                       <Field
-                        label="Email"
+                        label={t("profile_field_email", "Email")}
                         type="email"
                         value={form.email}
                         onChange={(e) =>
@@ -684,7 +691,7 @@ export default function Profile() {
                       />
 
                       <Field
-                        label="Phone"
+                        label={t("profile_field_phone", "Phone")}
                         value={form.phone}
                         onChange={(e) =>
                           setForm((current) => ({
@@ -698,7 +705,9 @@ export default function Profile() {
 
                       <div className="pt-1">
                         <PrimaryButton type="submit" disabled={savingProfile}>
-                          {savingProfile ? "Saving..." : "Save changes"}
+                          {savingProfile
+                            ? t("profile_saving", "Saving...")
+                            : t("profile_save_changes", "Save changes")}
                         </PrimaryButton>
                       </div>
                     </div>
@@ -709,12 +718,15 @@ export default function Profile() {
 
             {active === "security" && (
               <SectionCard
-                title="Password & security"
-                description="Choose a strong password that you don't use anywhere else."
+                title={t("profile_security_title", "Password & security")}
+                description={t(
+                  "profile_security_desc",
+                  "Choose a strong password that you don't use anywhere else.",
+                )}
               >
                 <form onSubmit={handleUpdatePassword}>
                   <Field
-                    label="Current password"
+                    label={t("profile_field_current_pw", "Current password")}
                     type="password"
                     value={pw.current_password}
                     onChange={(e) =>
@@ -728,7 +740,7 @@ export default function Profile() {
                   />
 
                   <Field
-                    label="New password"
+                    label={t("profile_field_new_pw", "New password")}
                     type="password"
                     value={pw.password}
                     onChange={(e) =>
@@ -742,7 +754,7 @@ export default function Profile() {
                   />
 
                   <Field
-                    label="Confirm new password"
+                    label={t("profile_field_confirm_pw", "Confirm new password")}
                     type="password"
                     value={pw.password_confirmation}
                     onChange={(e) =>
@@ -756,7 +768,9 @@ export default function Profile() {
                   />
 
                   <PrimaryButton type="submit" disabled={savingPw}>
-                    {savingPw ? "Updating..." : "Update password"}
+                    {savingPw
+                      ? t("profile_updating_pw", "Updating...")
+                      : t("profile_update_pw", "Update password")}
                   </PrimaryButton>
                 </form>
               </SectionCard>
@@ -764,8 +778,11 @@ export default function Profile() {
 
             {active === "addresses" && (
               <SectionCard
-                title="Addresses"
-                description="Manage the addresses used for your deliveries."
+                title={t("profile_addresses_title", "Addresses")}
+                description={t(
+                  "profile_addresses_desc",
+                  "Manage the addresses used for your deliveries.",
+                )}
               >
                 {loadingAddresses ? (
                   <div className="py-8">
@@ -775,7 +792,7 @@ export default function Profile() {
                         color: "var(--color-stone)",
                       }}
                     >
-                      Loading addresses...
+                      {t("profile_addresses_loading", "Loading addresses...")}
                     </p>
                   </div>
                 ) : addresses.length === 0 ? (
@@ -791,7 +808,7 @@ export default function Profile() {
                         color: "var(--color-stone)",
                       }}
                     >
-                      You haven't saved an address yet.
+                      {t("profile_addresses_empty", "You haven't saved an address yet.")}
                     </p>
 
                     <GhostButton
@@ -802,7 +819,7 @@ export default function Profile() {
                       }}
                     >
                       <Plus size={15} />
-                      Add new address
+                      {t("profile_addresses_add", "Add new address")}
                     </GhostButton>
                   </div>
                 ) : (
@@ -835,7 +852,7 @@ export default function Profile() {
                                   color: "var(--color-stone)",
                                 }}
                               >
-                                Default
+                                {t("profile_addresses_default", "Default")}
                               </span>
                             )}
                           </div>
@@ -880,7 +897,7 @@ export default function Profile() {
                               color: "var(--color-ink)",
                             }}
                           >
-                            Edit
+                            {t("profile_addresses_edit", "Edit")}
                           </button>
 
                           <button
@@ -891,7 +908,7 @@ export default function Profile() {
                               color: "var(--color-clay)",
                             }}
                           >
-                            Remove
+                            {t("profile_addresses_remove", "Remove")}
                           </button>
                         </div>
                       </div>
@@ -908,7 +925,7 @@ export default function Profile() {
                     }}
                   >
                     <Plus size={15} />
-                    Add new address
+                    {t("profile_addresses_add", "Add new address")}
                   </GhostButton>
                 )}
               </SectionCard>

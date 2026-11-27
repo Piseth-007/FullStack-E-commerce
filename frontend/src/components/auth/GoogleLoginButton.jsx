@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "../../context/useLanguage";
 
 export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
@@ -34,6 +35,7 @@ export default function GoogleLoginButton({
   text = "continue_with",
   label = "Continue with Google",
 }) {
+  const { t } = useLanguage();
   const containerRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [rendered, setRendered] = useState(false);
@@ -49,7 +51,7 @@ export default function GoogleLoginButton({
     const handleCallback = async (response) => {
       if (!isMounted) return;
       if (!response?.credential) {
-        onError?.("Google sign-in did not return valid credentials.");
+        onError?.(t("auth_google_no_cred", "Google sign-in did not return valid credentials."));
         return;
       }
       setLoading(true);
@@ -58,7 +60,7 @@ export default function GoogleLoginButton({
       } catch (err) {
         const msg =
           err?.response?.data?.message ||
-          "Google sign-in failed. Please try again.";
+          t("auth_google_failed", "Google sign-in failed. Please try again.");
         onError?.(msg);
       } finally {
         if (isMounted) setLoading(false);
@@ -145,7 +147,7 @@ export default function GoogleLoginButton({
       window.google.accounts.id.prompt();
     } else {
       onError?.(
-        "Google sign-in is still initializing or blocked by your browser."
+        t("auth_google_initializing", "Google sign-in is still initializing or blocked by your browser.")
       );
     }
   };
@@ -155,7 +157,7 @@ export default function GoogleLoginButton({
       {loading ? (
         <div className="flex items-center justify-center gap-2 h-11 w-full rounded-xl border border-hairline bg-surface text-stone text-[13px] shadow-sm">
           <Loader2 size={16} className="animate-spin text-moss" />
-          <span>Signing in with Google…</span>
+          <span>{t("auth_google_signing_in", "Signing in with Google…")}</span>
         </div>
       ) : (
         <div className="w-full flex justify-center min-h-[44px] relative">

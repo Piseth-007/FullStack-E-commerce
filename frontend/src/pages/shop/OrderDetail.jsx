@@ -13,17 +13,11 @@ import { useToast } from "../../context/useToast";
 import { useLanguage } from "../../context/useLanguage";
 import khqrLogoRed from "../../assets/KHQR Logo red.svg";
 
-const STEPS = [
-  { key: "pending", label: "Placed" },
-  { key: "paid", label: "Paid" },
-  { key: "shipped", label: "Shipped" },
-  { key: "completed", label: "Delivered" },
-];
 const dataOf = (response) => response.data?.data || response.data;
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
-const formatDate = (value) =>
+const formatDate = (value, isKhmer = false) =>
   value && !Number.isNaN(new Date(value).getTime())
-    ? new Date(value).toLocaleDateString("en-US", {
+    ? new Date(value).toLocaleDateString(isKhmer ? "km-KH" : "en-US", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -31,15 +25,23 @@ const formatDate = (value) =>
     : "—";
 
 function Timeline({ status }) {
+  const { t } = useLanguage();
+  const steps = [
+    { key: "pending", label: t("order_step_placed", "Placed") },
+    { key: "paid", label: t("dash_status_paid", "Paid") },
+    { key: "shipped", label: t("dash_status_shipped", "Shipped") },
+    { key: "completed", label: t("dash_status_delivered", "Delivered") },
+  ];
+
   if (status === "cancelled")
-    return <p className="text-sm text-clay">This order was cancelled.</p>;
+    return <p className="text-sm text-clay">{t("order_cancelled_msg", "This order was cancelled.")}</p>;
   const active = Math.max(
-    STEPS.findIndex((step) => step.key === status),
+    steps.findIndex((step) => step.key === status),
     0,
   );
   return (
     <div className="flex items-start w-full overflow-x-auto pb-2">
-      {STEPS.map((step, index) => (
+      {steps.map((step, index) => (
         <div key={step.key} className="flex items-center flex-1 last:flex-none">
           <div className="flex flex-col items-center gap-2 shrink-0">
             <div
@@ -51,7 +53,7 @@ function Timeline({ status }) {
               {step.label}
             </span>
           </div>
-          {index < STEPS.length - 1 && (
+          {index < steps.length - 1 && (
             <div
               className={`h-px flex-1 -mt-5 ${index < active ? "bg-moss" : "bg-hairline"}`}
             />
@@ -63,6 +65,7 @@ function Timeline({ status }) {
 }
 
 function ItemRow({ item }) {
+  const { t } = useLanguage();
   const product = item.product || {};
   const rawImage = product.images?.[0] || product.image_url || item.image_url;
   const image = typeof rawImage === "string" ? rawImage : rawImage?.url || rawImage?.image_url || rawImage?.path;
@@ -102,7 +105,9 @@ function ItemRow({ item }) {
       </div>
       <div className="text-right shrink-0 font-mono">
         <p className="text-sm text-ink">{money(item.price)}</p>
-        <p className="text-xs mt-1 text-stone">qty {item.quantity}</p>
+        <p className="text-xs mt-1 text-stone">
+          {t("order_item_qty", "qty {qty}", { qty: item.quantity })}
+        </p>
       </div>
     </div>
   );
@@ -145,7 +150,7 @@ export default function OrderDetail() {
       } catch (err) {
         if (mounted)
           setError(
-            err.response?.data?.message || "We couldn't load this order.",
+            err.response?.data?.message || t("order_err_load", "We couldn't load this order."),
           );
       } finally {
         if (mounted) setLoading(false);
@@ -214,23 +219,26 @@ export default function OrderDetail() {
 
   if (error || !order || !details) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-24 text-center">
+      <div className={`max-w-xl mx-auto px-6 py-24 text-center ${isKhmer ? "font-khmer" : ""}`}>
         <div className="w-14 h-14 rounded-2xl border border-hairline bg-moss-tint flex items-center justify-center mx-auto mb-4">
           <PackageX size={24} className="text-moss" strokeWidth={1.5} />
         </div>
         <h1 className="font-display text-[22px] font-medium text-ink mb-1.5">
-          Order not found
+          {t("order_not_found_title", "Order not found")}
         </h1>
         <p className="text-[13.5px] text-stone mb-6">
           {error ||
-            "We couldn't find the order you're looking for. It may have been cancelled or the ID is incorrect."}
+            t(
+              "order_not_found_desc",
+              "We couldn't find the order you're looking for. It may have been cancelled or the ID is incorrect.",
+            )}
         </p>
         <Link
           to="/orders"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-moss bg-moss text-white text-[13px] font-medium hover:bg-moss-deep transition-colors shadow-xs"
         >
           <ArrowLeft size={14} />
-          Back to all orders
+          {t("order_back_to_all", "Back to all orders")}
         </Link>
       </div>
     );
@@ -243,8 +251,8 @@ export default function OrderDetail() {
     (paidStatuses.includes(order.status) ? "paid" : "pending");
   const paymentMethod =
     payment?.method === "khqr"
-      ? "Bakong KHQR"
-      : payment?.method || "Bakong KHQR";
+      ? t("checkout_bakong_khqr", "Bakong KHQR")
+      : payment?.method || t("checkout_bakong_khqr", "Bakong KHQR");
   const statusTone =
     order.status === "cancelled"
       ? "bg-clay-tint text-clay"
@@ -259,20 +267,24 @@ export default function OrderDetail() {
         to="/orders"
         className="text-sm inline-flex items-center gap-1 mb-6 sm:mb-8 text-stone hover:text-ink"
       >
-        ← Back to orders
+        ← {t("order_back_to_orders", "Back to orders")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6 sm:mb-10">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-ink">Order #{order.id}</h1>
+          <h1 className="font-display text-2xl sm:text-3xl text-ink">
+            {t("orders_number", "Order #{id}", { id: order.id })}
+          </h1>
           <p className="text-xs sm:text-sm mt-1.5 text-stone">
-            Placed {formatDate(order.created_at)}
+            {t("order_placed_on", "Placed {date}", {
+              date: formatDate(order.created_at, isKhmer),
+            })}
           </p>
         </div>
         <div className="flex items-center gap-2.5">
           <span
             className={`rounded-full border px-3 py-1 text-xs font-mono uppercase tracking-wider capitalize ${statusTone}`}
           >
-            {order.status || "pending"}
+            {t(`dash_status_${order.status || "pending"}`, order.status || "pending")}
           </span>
           {canConfirmReceived && (
             <button
@@ -294,7 +306,10 @@ export default function OrderDetail() {
             <Timeline status={order.status} />
           </div>
           <h2 className="text-sm mb-1 text-stone">
-            {items.length} {items.length === 1 ? "item" : "items"}
+            {items.length}{" "}
+            {items.length === 1
+              ? t("dash_item_single", "item")
+              : t("dash_item_plural", "items")}
           </h2>
           <div className="border-t border-hairline">
             {items.map((item) => (
@@ -305,7 +320,9 @@ export default function OrderDetail() {
         <aside className="md:col-span-1">
           <div className="p-5 rounded-xl sticky top-6 bg-surface border border-hairline">
             <div className="mb-5 pb-5 border-b border-hairline">
-              <p className="text-sm mb-1 text-stone">Payment</p>
+              <p className="text-sm mb-1 text-stone">
+                {t("dash_col_payment", "Payment")}
+              </p>
               <div className="flex items-center gap-2">
                 <p className="font-display text-base text-ink">{paymentMethod}</p>
                 {payment?.method === "khqr" && (
@@ -320,12 +337,16 @@ export default function OrderDetail() {
                 className={`text-xs mt-1 ${paymentStatus === "paid" ? "text-moss" : "text-clay"}`}
               >
                 {paymentStatus === "paid"
-                  ? `Paid ${formatDate(payment?.paid_at || order.updated_at)}`
-                  : "Awaiting payment"}
+                  ? t("order_paid_on", "Paid {date}", {
+                      date: formatDate(payment?.paid_at || order.updated_at, isKhmer),
+                    })
+                  : t("order_awaiting_payment", "Awaiting payment")}
               </p>
             </div>
             <div className="mb-5 pb-5 border-b border-hairline">
-              <p className="text-sm mb-1 text-stone">Shipping to</p>
+              <p className="text-sm mb-1 text-stone">
+                {t("order_shipping_to", "Shipping to")}
+              </p>
               <p className="text-sm leading-relaxed text-ink">
                 {address.full_name || "—"}
                 <br />
@@ -341,9 +362,9 @@ export default function OrderDetail() {
                 {address.telephone || "—"}
               </p>
             </div>
-            <SummaryRow label="Subtotal" value={money(subtotal)} />
+            <SummaryRow label={t("cart_subtotal", "Subtotal")} value={money(subtotal)} />
             <div className="my-3 border-t border-hairline" />
-            <SummaryRow label="Total" value={money(order.total)} strong />
+            <SummaryRow label={t("cart_total", "Total")} value={money(order.total)} strong />
 
             {order.status === "completed" && (
               <div className="mt-5 pt-4 border-t border-hairline">

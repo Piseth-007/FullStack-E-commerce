@@ -596,12 +596,12 @@ export default function ProductFormPage() {
 
                   {Number(form.discount) > 0 && Number(form.price) > 0 && (
                     <div className="inline-flex items-center gap-2 rounded-xl bg-moss-tint px-3.5 py-2 text-[12.5px] text-moss font-medium">
-                      <span>Effective Sale Price:</span>
+                      <span>{t("admin_prod_effective_price", "Effective Sale Price:")}</span>
                       <span className="font-mono text-[14px] font-bold text-moss-deep">
                         ${calculatedDiscountPrice.toFixed(2)}
                       </span>
                       <span className="rounded-md bg-moss/10 px-1.5 py-0.5 text-[11px]">
-                        -{form.discount}% off
+                        -{form.discount}%
                       </span>
                     </div>
                   )}
@@ -640,7 +640,7 @@ export default function ProductFormPage() {
                   {images.length > 0 && (
                     <div>
                       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-stone">
-                        Current Images ({images.length})
+                        {t("admin_prod_current_images", "Current Images")} ({images.length})
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {images.map((img, index) => (
@@ -683,7 +683,7 @@ export default function ProductFormPage() {
                   {selectedFiles.length > 0 && (
                     <div>
                       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-moss">
-                        New Files to Upload ({selectedFiles.length})
+                        {t("admin_prod_new_files_upload", "New Files to Upload")} ({selectedFiles.length})
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {selectedFiles.map((item, index) => (
@@ -850,10 +850,10 @@ export default function ProductFormPage() {
               <div className="rounded-2xl border border-hairline bg-surface p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-stone">
-                    Storefront Preview
+                    {t("admin_prod_storefront_preview", "Storefront Preview")}
                   </h3>
                   <span className="rounded-full bg-paper border border-hairline px-2 py-0.5 text-[10px] text-stone font-medium">
-                    Live
+                    {t("admin_prod_live", "Live")}
                   </span>
                 </div>
 
@@ -868,7 +868,9 @@ export default function ProductFormPage() {
                     ) : (
                       <div className="flex flex-col items-center justify-center text-stone/40">
                         <ImageOff size={36} strokeWidth={1.25} />
-                        <span className="mt-1 text-[11px]">No image yet</span>
+                        <span className="mt-1 text-[11px]">
+                          {t("admin_prod_no_image_yet", "No image yet")}
+                        </span>
                       </div>
                     )}
 
@@ -881,7 +883,7 @@ export default function ProductFormPage() {
                     {form.free_delivery && (
                       <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-surface/90 backdrop-blur-xs px-2 py-0.5 text-[10px] font-medium text-moss shadow-xs border border-hairline">
                         <Truck size={10} />
-                        Free
+                        {t("cart_shipping_free", "Free")}
                       </span>
                     )}
                   </div>
@@ -892,7 +894,7 @@ export default function ProductFormPage() {
                     </p>
 
                     <h4 className="mt-1 text-[13.5px] font-medium text-ink truncate">
-                      {form.name || "Product Name"}
+                      {form.name || t("admin_prod_modal_name", "Product Name")}
                     </h4>
 
                     <div className="mt-2 flex items-baseline gap-2">
@@ -942,7 +944,7 @@ export default function ProductFormPage() {
               className="text-[13px] text-stone hover:text-ink transition-colors flex items-center gap-1.5"
             >
               <ArrowLeft size={14} />
-              <span>Back to Products</span>
+              <span>{t("admin_prod_back_to_products", "Back to Products")}</span>
             </Link>
 
             <div className="flex items-center gap-3">

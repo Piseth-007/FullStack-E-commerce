@@ -143,7 +143,7 @@ export default function ProductCard({ product }) {
                     tracking-[0.12em]
                   "
                 >
-                  No image
+                  {t("product_no_image", "No image")}
                 </span>
               </div>
             </div>
@@ -586,7 +586,7 @@ export default function ProductCard({ product }) {
                   text-stone/60
                 "
               >
-                Currently unavailable
+                {t("product_out_of_stock", "Currently unavailable")}
               </span>
             </div>
           )}

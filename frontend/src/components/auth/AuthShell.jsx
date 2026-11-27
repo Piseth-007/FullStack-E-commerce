@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Eye, EyeOff, Leaf } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Leaf, Languages } from "lucide-react";
 import { useStoreSettings } from "../../context/StoreSettingsContext";
+import { useLanguage } from "../../context/useLanguage";
 
 const smoothEase = [0.22, 1, 0.36, 1];
 
@@ -14,9 +15,23 @@ export default function AuthShell({
 }) {
   const store = useStoreSettings();
   const storeName = store?.name || "Botaniq";
+  const { language, toggleLanguage, t, isKhmer } = useLanguage();
 
   return (
-    <main className="min-h-screen min-h-[100dvh] w-full flex flex-col justify-center items-center px-4 py-8 sm:py-12 bg-paper relative">
+    <main className={`min-h-screen min-h-[100dvh] w-full flex flex-col justify-center items-center px-4 py-8 sm:py-12 bg-paper relative ${isKhmer ? "font-khmer" : ""}`}>
+      {/* Floating Language Switcher */}
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hairline bg-surface/90 hover:bg-paper text-[12px] font-medium text-ink transition-colors cursor-pointer shadow-2xs backdrop-blur-xs"
+          aria-label="Toggle language"
+        >
+          <Languages size={14} className="text-moss" />
+          <span>{language === "km" ? "English" : "ភាសាខ្មែរ"}</span>
+        </button>
+      </div>
+
       {/* Brand Logo Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -72,7 +87,7 @@ export default function AuthShell({
             className="inline-flex items-center gap-1.5 text-[13px] text-stone hover:text-ink font-medium transition-colors"
           >
             <ArrowLeft size={14} />
-            <span>Back to shop</span>
+            <span>{t("product_back_to_shop", "Back to shop")}</span>
           </Link>
         </motion.div>
       )}
@@ -127,6 +142,7 @@ export function AuthInput({
   className = "",
   ...props
 }) {
+  const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
   const effectiveType = isPassword ? (showPassword ? "text" : "password") : type;
@@ -150,7 +166,11 @@ export function AuthInput({
           type="button"
           onClick={() => setShowPassword(!showPassword)}
           className="absolute right-2.5 p-1.5 text-stone/70 hover:text-ink rounded-lg transition-colors focus:outline-none"
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={
+            showPassword
+              ? t("auth_hide_password", "Hide password")
+              : t("auth_show_password", "Show password")
+          }
           tabIndex={-1}
         >
           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}

@@ -165,8 +165,10 @@ export default function Footer() {
           </Link>
 
           <p className="text-[13px] text-stone leading-relaxed max-w-xs mb-5">
-            Thoughtfully formulated skincare for every skin type, made with
-            clean ingredients and backed by real reviews.
+            {t(
+              "footer_brand_desc",
+              "Thoughtfully formulated skincare for every skin type, made with clean ingredients and backed by real reviews.",
+            )}
           </p>
 
           <div className="flex items-center gap-2">
@@ -178,7 +180,7 @@ export default function Footer() {
         </div>
 
         <FooterColumn
-          title="Shop"
+          title={t("footer_col_shop", "Shop")}
           links={[
             { label: t("nav_shop_all", "All products"), to: "/products" },
             { label: t("nav_categories", "Categories"), to: "/categories" },
@@ -195,7 +197,7 @@ export default function Footer() {
         />
 
         <FooterColumn
-          title="Company"
+          title={t("footer_col_company", "Company")}
           links={[
             { label: t("nav_about", "About us"), to: "/about" },
             { label: t("nav_contact", "Contact"), to: "/contact" },
@@ -203,7 +205,7 @@ export default function Footer() {
         />
 
         <FooterColumn
-          title="Account"
+          title={t("footer_col_account", "Account")}
           links={[
             { label: t("nav_orders", "My orders"), to: "/orders" },
             { label: t("nav_profile", "My profile"), to: "/profile" },
@@ -250,18 +252,18 @@ export default function Footer() {
               to="/privacy"
               className="text-[12px] text-stone hover:text-ink transition-colors"
             >
-              Privacy Policy
+              {t("footer_privacy", "Privacy Policy")}
             </Link>
             <Link
               to="/terms"
               className="text-[12px] text-stone hover:text-ink transition-colors"
             >
-              Terms of Service
+              {t("footer_terms", "Terms of Service")}
             </Link>
 
             <span className="flex items-center gap-1.5 text-[11px] font-medium text-stone">
               <ShieldCheck size={13} className="text-moss" strokeWidth={1.75} />
-              Secured by KHQR
+              {t("footer_secured_khqr", "Secured by KHQR")}
             </span>
           </div>
         </div>

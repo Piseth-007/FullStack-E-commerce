@@ -1,6 +1,7 @@
 import { createContext, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { AlertTriangle } from "lucide-react";
+import { useLanguage } from "./useLanguage";
 
 export const ConfirmContext = createContext();
 
@@ -8,18 +9,23 @@ export function ConfirmProvider({ children }) {
   const [dialog, setDialog] = useState(null);
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+  const { t, isKhmer } = useLanguage();
 
-  const confirm = useCallback((message, options = {}) => {
-    return new Promise((resolve) => {
-      setDialog({
-        message,
-        title: options.title || "Are you sure?",
-        confirmLabel: options.confirmLabel || "Delete",
-        danger: options.danger !== false,
-        resolve,
+  const confirm = useCallback(
+    (message, options = {}) => {
+      return new Promise((resolve) => {
+        setDialog({
+          message,
+          title: options.title || t("confirm_default_title", "Are you sure?"),
+          confirmLabel:
+            options.confirmLabel || t("admin_prod_delete_confirm_btn", "Delete"),
+          danger: options.danger !== false,
+          resolve,
+        });
       });
-    });
-  }, []);
+    },
+    [t],
+  );
 
   const handleClose = (result) => {
     dialog?.resolve(result);
@@ -33,7 +39,7 @@ export function ConfirmProvider({ children }) {
         <div
           className={`fixed inset-0 z-50 flex items-center justify-center bg-ink/30 backdrop-blur-[2px] ${
             isAdmin ? "admin-theme" : ""
-          }`}
+          } ${isKhmer ? "font-khmer" : ""}`}
           onClick={() => handleClose(false)}
         >
           <div
@@ -66,7 +72,7 @@ export function ConfirmProvider({ children }) {
                 onClick={() => handleClose(false)}
                 className="flex-1 py-2.5 border border-hairline text-ink text-[13.5px] font-medium hover:bg-paper transition-colors rounded-xl"
               >
-                Cancel
+                {t("checkout_cancel", "Cancel")}
               </button>
             </div>
           </div>
