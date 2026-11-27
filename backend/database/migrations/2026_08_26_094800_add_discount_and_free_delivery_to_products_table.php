@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->decimal('discount', 5, 2)->default(0)->after('price');
-            $table->boolean('free_delivery')->default(false)->after('discount');
+            $table->decimal('discount', 5, 2)->default(0);
+            $table->boolean('free_delivery')->default(false);
         });
     }
 

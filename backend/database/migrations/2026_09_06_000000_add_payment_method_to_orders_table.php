@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->string('payment_method')->default('khqr')->after('status');
+            $table->string('payment_method')->default('khqr');
         });
     }
 

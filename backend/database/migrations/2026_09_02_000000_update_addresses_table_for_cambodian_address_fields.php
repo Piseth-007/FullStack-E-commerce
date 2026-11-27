@@ -13,12 +13,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('addresses', function (Blueprint $table) {
-            $table->string('telephone', 30)->nullable()->after('full_name');
-            $table->string('city_province', 100)->nullable()->after('telephone');
-            $table->string('district', 100)->nullable()->after('city_province');
-            $table->string('commune', 100)->nullable()->after('district');
-            $table->string('street')->nullable()->after('commune');
-            $table->string('label', 100)->nullable()->after('street');
+            $table->string('telephone', 30)->nullable();
+            $table->string('city_province', 100)->nullable();
+            $table->string('district', 100)->nullable();
+            $table->string('commune', 100)->nullable();
+            $table->string('street')->nullable();
+            $table->string('label', 100)->nullable();
         });
 
         DB::table('addresses')->orderBy('id')->chunkById(100, function ($addresses) {
@@ -64,16 +64,16 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('addresses', function (Blueprint $table) {
-            $table->enum('type', ['home', 'work', 'other'])->default('home')->after('user_id');
-            $table->string('phone', 30)->nullable()->after('full_name');
-            $table->string('street_address')->nullable()->after('phone');
-            $table->string('complex_unit')->nullable()->after('street_address');
-            $table->string('suburb')->nullable()->after('complex_unit');
-            $table->string('city', 100)->nullable()->after('suburb');
-            $table->string('province_state', 100)->nullable()->after('city');
-            $table->string('postal_code', 20)->nullable()->after('province_state');
-            $table->string('country', 100)->nullable()->after('postal_code');
-            $table->text('delivery_instructions')->nullable()->after('country');
+            $table->enum('type', ['home', 'work', 'other'])->default('home');
+            $table->string('phone', 30)->nullable();
+            $table->string('street_address')->nullable();
+            $table->string('complex_unit')->nullable();
+            $table->string('suburb')->nullable();
+            $table->string('city', 100)->nullable();
+            $table->string('province_state', 100)->nullable();
+            $table->string('postal_code', 20)->nullable();
+            $table->string('country', 100)->nullable();
+            $table->text('delivery_instructions')->nullable();
         });
 
         DB::table('addresses')->orderBy('id')->chunkById(100, function ($addresses) {
