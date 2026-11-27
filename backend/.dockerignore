@@ -1,0 +1,29 @@
+# Ignore local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Ignore dependencies and build artifacts (installed fresh inside image)
+/vendor
+/node_modules
+/public/hot
+/public/storage
+/public/build
+
+# Ignore local logs, caches, and keys
+/storage/*.key
+/storage/logs/*.log
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*.php
+/bootstrap/cache/*.php
+
+# Ignore version control and IDE metadata
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+*.md
+tests
+phpunit.xml

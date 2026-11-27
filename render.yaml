@@ -1,11 +1,14 @@
 services:
+  # ---------------------------------------------------------------------------
+  # 1. Laravel 10 Backend API (Docker Web Service)
+  # ---------------------------------------------------------------------------
   - type: web
     name: botaniq-backend
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
     plan: free
-    region: singapore
+    healthCheckPath: /api/health
     envVars:
       - key: APP_NAME
         value: Botaniq
@@ -14,11 +17,15 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: APP_KEY
-        generateValue: true
+        sync: false
       - key: APP_URL
         sync: false
       - key: FRONTEND_URL
         sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
       - key: DB_CONNECTION
         value: mysql
       - key: DB_HOST
@@ -31,34 +38,62 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: SANCTUM_EXPIRATION
-        value: "10080"
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: CACHE_DRIVER
+        value: file
+      - key: SESSION_DRIVER
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
       - key: CLOUDINARY_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_ID
         sync: false
       - key: BAKONG_TOKEN
         sync: false
       - key: BAKONG_ACCOUNT_ID
         sync: false
       - key: BAKONG_MERCHANT_NAME
-        value: "Botaniq"
+        value: Botaniq
       - key: BAKONG_MERCHANT_CITY
-        value: "Phnom Penh"
+        value: Phnom Penh
       - key: MAIL_MAILER
         value: smtp
       - key: MAIL_HOST
-        sync: false
+        value: smtp.gmail.com
       - key: MAIL_PORT
         value: "587"
+      - key: MAIL_ENCRYPTION
+        value: tls
       - key: MAIL_USERNAME
         sync: false
       - key: MAIL_PASSWORD
         sync: false
-      - key: MAIL_ENCRYPTION
-        value: tls
       - key: MAIL_FROM_ADDRESS
-        value: "care@botaniq.com"
+        value: care@botaniq.com
       - key: MAIL_FROM_NAME
-        value: "${APP_NAME}"
-      - key: GOOGLE_CLIENT_ID
-        sync: false
+        value: Botaniq
 
+  # ---------------------------------------------------------------------------
+  # 2. React + Vite Frontend (Static Site)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: botaniq-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

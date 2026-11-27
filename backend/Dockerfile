@@ -1,20 +1,26 @@
 FROM php:8.2-apache
 
-# Install required system packages and PHP libraries
+# Install required system packages and PHP libraries (MySQL + PostgreSQL + GD + SSL CA certs)
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     git \
     curl \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
     libzip-dev \
+    libpq-dev \
     zip \
     unzip \
     libfreetype6-dev \
     libjpeg62-turbo-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) pdo_mysql mbstring exif pcntl bcmath gd zip opcache \
+    && docker-php-ext-install -j$(nproc) pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd zip opcache \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Configure PHP limits for product/brand/profile image uploads (up to 10MB)
+RUN printf "upload_max_filesize = 10M\npost_max_size = 20M\nmemory_limit = 256M\nmax_execution_time = 60\n" \
+    > /usr/local/etc/php/conf.d/uploads.ini
 
 # Enable Apache rewrite and headers modules
 RUN a2enmod rewrite headers
